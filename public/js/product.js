@@ -1,9 +1,27 @@
 const content = document.getElementById("content");
 const operation = document.getElementById("operation");
+let selectedId = null;
 
 
-// 一覧表示
-export function showProductList() {
+// 商品一覧表示
+export async function showProductList() {
+
+    const response = await fetch("/products");
+    const products = await response.json();
+
+
+    let rows = "";
+
+    products.forEach(product => {
+
+        rows += `
+            <tr class="product-row" data-id="${product.id}">
+                <td>${product.product_code}</td>
+                <td>${product.product_name}</td>
+            </tr>
+        `;
+
+    });
 
     content.innerHTML = `
         <h2>商品一覧</h2>
@@ -14,34 +32,52 @@ export function showProductList() {
                 <th>商品名</th>
             </tr>
 
-            <tr>
-                <td>P001</td>
-                <td>牛乳</td>
-            </tr>
-
-            <tr>
-                <td>P002</td>
-                <td>パン</td>
-            </tr>
+        ${rows}
 
         </table>
     `;
 
     operation.innerHTML = `
         <h3>操作</h3>
-        <div class="button-area">
-            <button class="detail-button">詳細表示</button>
-        </div>
-    
     `;
 
-    document.querySelectorAll(".detail-button").forEach(button => {
+    // 一覧クリック時の処理
+    // 【Laravel移行時】
+    // 変更不要
+    document.querySelectorAll(".product-row").forEach(row => {
 
-        button.addEventListener("click", () => { showProductDetail(); });
+        row.addEventListener("click", () => {
+
+            selectedId = row.dataset.id;
+
+            // 選択状態を解除
+            document.querySelectorAll(".product-row").forEach(r => {
+                r.classList.remove("selected");
+            });
+
+            // 選択状態にする
+            row.classList.add("selected");
+
+            operation.innerHTML = `
+                <h3>操作</h3>
+                <div class="button-area">
+                    <button class="detail-button">詳細表示</button>
+                </div>
+            `;
+
+            document.querySelectorAll(".detail-button").forEach(button => {
+
+                button.addEventListener("click", () => {
+                    showProductDetail(selectedId);
+                });
+
+            });
+
+        });
 
     });
 
-};
+}
 
 
 //　商品検索
