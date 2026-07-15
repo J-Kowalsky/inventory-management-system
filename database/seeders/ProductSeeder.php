@@ -15,26 +15,34 @@ class ProductSeeder extends Seeder
     {
         DB::table('products')->insert([
             [
-                'product_code' => 'P001',
-                'product_name' => 'キーボード',
-                    'category' => 'PC周辺機器',
-                'price' => 3980,
+                'product_code' => 'D001',
+                'product_name' => 'コーラ',
+                'category_id' => 2,
+                'price' => 150,
                 'is_active' => true,
             ],
             [
-                'product_code' => 'P002',
-                'product_name' => 'マウス',
-                'category' => 'PC周辺機器',
-                'price' => 1980,
+                'product_code' => 'F001',
+                'product_name' => 'ピザ',
+                'category_id' => 1,
+                'price' => 600,
                 'is_active' => true,
             ],
             [
-                'product_code' => 'P003',
-                'product_name' => 'ディスプレイ',
-                'category' => 'PC周辺機器',
-                'price' => 29800,
+                'product_code' => 'S001',
+                'product_name' => 'クーゲルシュライバー',
+                'category_id' => 3,
+                'price' => 5000,
                 'is_active' => true,
             ],
+            [
+                'product_code' => 'H001',
+                'product_name' => 'トイレットペーパー',
+                'category_id' => 4,
+                'price' => 298,
+                'is_active' => true,
+            ],
+
         ]);
     }
 }

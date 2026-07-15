@@ -8,7 +8,7 @@ class ProductController extends Controller
      // 商品一覧表示
     public function index()
     {
-         return response()->json(Product::all());
+         return response()->json(Product::with('category')->get());
     }
 
 
@@ -17,6 +17,6 @@ class ProductController extends Controller
    
     public function show($id)
     {
-       return response()->json(Product::find($id));
+       return response()->json(Product::with('category')->findOrFail($id));
     }
 }

@@ -42,8 +42,6 @@ export async function showProductList() {
     `;
 
     // 一覧クリック時の処理
-    // 【Laravel移行時】
-    // 変更不要
     document.querySelectorAll(".product-row").forEach(row => {
 
         row.addEventListener("click", () => {
@@ -79,6 +77,64 @@ export async function showProductList() {
 
 }
 
+// 商品詳細
+export async function showProductDetail(id) {
+
+    
+    const response = await fetch(`/products/${id}`);
+    const product = await response.json();
+
+    content.innerHTML = `
+        <h2>商品詳細</h2>
+
+        <div class="register-area">
+
+            <div class="form-row">
+                <label for="productCode">商品コード</label>
+                <input type="text" id="productCode" value="${product.product_code}" readonly>
+            </div>
+
+            <div class="form-row">
+                <label for="productName">商品名</label>
+                <input type="text" id="productName" value="${product.product_name}" readonly>
+            </div>
+
+            <div class="form-row">
+                <label for="category">カテゴリ</label>
+                <input type="text" id="category" value="${product.category.category_name}" readonly>
+            </div>
+
+            <div class="form-row">
+                <label for="price">単価</label>
+                <input type="number" id="price" value="${product.price}" readonly>
+            </div>
+
+            <div class="form-row">
+                <label for="stock">使用フラグ</label>
+                <input type="number" id="stock" value="${product.is_active}" readonly>
+            </div>
+
+        </div>
+    `;
+
+    operation.innerHTML = `
+        <h3>操作</h3>
+
+        <div class="form-row">
+            <label for="quantity">数量</label>
+            <input type="number"
+                id="quantity"
+                value="1"
+                min="1"
+                step="1">
+        </div>
+
+        <div class="button-area">
+            <button id="stockInBtn">入庫</button>
+            <button id="stockOutBtn">出庫</button>
+        </div>
+    `;
+}
 
 //　商品検索
 export function showProductSearch() {
@@ -246,61 +302,3 @@ function registerProduct() {
     showProductDetail();
 }
 
-// 商品詳細
-export function showProductDetail() {
-
-    content.innerHTML = `
-        <h2>商品詳細</h2>
-
-        <div class="register-area">
-
-            <div class="form-row">
-                <label for="productCode">商品コード</label>
-                <input type="text" id="productCode" value="P001" readonly>
-            </div>
-
-            <div class="form-row">
-                <label for="productName">商品名</label>
-                <input type="text" id="productName" value="りんご" readonly>
-            </div>
-
-            <div class="form-row">
-                <label for="category">カテゴリ</label>
-                <input type="text" id="category" value="食品" readonly>
-            </div>
-
-            <div class="form-row">
-                <label for="price">単価</label>
-                <input type="number" id="price" value="120" readonly>
-            </div>
-
-            <div class="form-row">
-                <label for="stock">現在在庫</label>
-                <input type="number" id="stock" value="50" readonly>
-            </div>
-
-
-        </div>
-
- 
-    `;
-
-    operation.innerHTML = `
-        <h3>操作</h3>
-        
-        <div class="form-row">
-            <label for="quantity">数量</label>
-            <input type="number"
-                id="quantity"
-                value="1"
-                min="1"
-                step="1">
-        </div>
-
-        <div class="button-area">
-            <button id="stockInBtn">入庫</button>
-            <button id="stockOutBtn">出庫</button>
-        </div>
-    
-    `;
-}
