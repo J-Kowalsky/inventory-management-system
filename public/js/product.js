@@ -77,6 +77,153 @@ export async function showProductList() {
 
 }
 
+// 商品登録
+export async function showProductRegister() {
+    
+    const response = await fetch(`/categories`);
+    const categories = await response.json();
+
+    let categoryOptions = '<option value="">選択してください</option>';
+
+    categories.forEach(category => {
+        categoryOptions += `
+            <option value="${category.id}"
+                data-code="${category.category_code}">
+                ${category.category_name}
+            </option>
+        `;
+    });
+
+    content.innerHTML = `
+        <h2>商品登録</h2>
+
+        <div class="register-area">
+
+            <div class="form-row">
+                <label for="category">カテゴリ</label>
+                <select id="category">
+                    ${categoryOptions}
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label for="productCode">商品コード</label>
+                <input type="text" id="productCode">
+            </div>
+
+            <div class="form-row">
+                <label for="productName">商品名</label>
+                <input type="text" id="productName">
+            </div>
+
+            <div class="form-row">
+                <label for="price">単価</label>
+                <input type="number" id="price">
+            </div>
+
+            <div class="form-row">
+                <label for="isActive">状態</label>
+                <select id="isActive">
+                    <option value="1">使用中</option>
+                    <option value="0">使用停止</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div id="registerMessage"></div>
+    `;
+
+    const categorySelect = document.getElementById("category");
+    const productCode = document.getElementById("productCode");
+
+    categorySelect.addEventListener("change", () => {
+        const selected = categorySelect.selectedOptions[0];
+        const code = selected.dataset.code || "";
+        productCode.value = code;
+    });
+    
+    operation.innerHTML = `
+        <h3>操作</h3>
+        <div class="button-area">
+            <button
+                id="registerButton" 
+                class="registerProduct-button"
+                disabled>
+                登録
+            </button>
+        </div>
+    `;
+
+    // 入力チェック
+    document.querySelectorAll(
+        "#category, #productCode, #productName, #price, #isActive"
+    ).forEach(element => {
+
+        element.addEventListener("input", checkInput);
+        element.addEventListener("change", checkInput);
+
+    });
+
+    // 登録処理の設定
+    const registerButton = document.getElementById("registerButton");
+    registerButton.addEventListener("click", registerProduct);
+
+
+}
+
+//登録処理
+async function registerProduct() {
+    const csrfToken = document
+        .querySelector('meta[name="csrf-token"]')
+        .getAttribute('content');
+
+    const product = {
+        category_id: Number(document.getElementById("category").value),
+        product_code: document.getElementById("productCode").value,
+        product_name: document.getElementById("productName").value,
+        price: Number(document.getElementById("price").value),
+        is_active: Number(document.getElementById("isActive").value)
+    };
+
+    console.log(product);
+
+    const response = await fetch('/products', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify(product)
+    });
+
+    const result = await response.json();
+
+    console.log(result);
+}
+
+// 入力欄チェック
+function checkInput() {
+
+    const category = document.getElementById("category").value;
+    const productCode = document.getElementById("productCode").value.trim();
+    const productName = document.getElementById("productName").value.trim();
+    const price = document.getElementById("price").value;
+
+    const button = document.getElementById("registerButton");
+
+    button.disabled =
+        category === "" ||
+        productCode === "" ||
+        productName === "" ||
+        price === "";
+}
+
+
+
+//ーーーーーーーーーーーーーーーーーーーー以下作成予定
+
 // 商品詳細
 export async function showProductDetail(id) {
 
@@ -209,96 +356,3 @@ function searchProduct() {
         </table>
     `;
 }
-
-// 商品登録
-export function showProductRegister() {
-
-    content.innerHTML = `
-        <h2>商品登録</h2>
-
-        <div class="register-area">
-
-            <div class="form-row">
-                <label for="productCode">商品コード</label>
-                <input type="text" id="productCode">
-            </div>
-
-            <div class="form-row">
-                <label for="productName">商品名</label>
-                <input type="text" id="productName">
-            </div>
-
-            <div class="form-row">
-                <label for="category">カテゴリ</label>
-                <select id="category">
-                    <option value="">選択してください</option>
-                    <option value="food">食品</option>
-                    <option value="drink">飲料</option>
-                    <option value="daily">日用品</option>
-                </select>
-            </div>
-
-            <div class="form-row">
-                <label for="price">単価</label>
-                <input type="number" id="price">
-            </div>
-
-            <div class="form-row">
-                <label for="stock">初期在庫</label>
-                <input type="number" id="stock">
-            </div>
-
-
-        </div>
-
-        <div id="registerMessage"></div>
-    `;
-
-    operation.innerHTML = `
-        <h3>操作</h3>
-        <div class="button-area">
-            <button class="registerProduct-button">登録</button>
-        </div>
-    `;
-
-    document.querySelectorAll(".registerProduct-button").forEach(button => {
-
-        button.addEventListener("click", () => { registerProduct(); });
-
-    });
-
-}
-
-
-function registerProduct() {
-
-    const code = document.getElementById("productCode").value;
-    const name = document.getElementById("productName").value;
-    const category = document.getElementById("category").value;
-    const price = document.getElementById("price").value;
-    const stock = document.getElementById("stock").value;
-
-
-    if (code === "" || name === "") {
-
-        document.getElementById("registerMessage").innerHTML =
-            "<p>商品コードと商品名は必須です</p>";
-
-        return;
-    }
-
-
-    document.getElementById("registerMessage").innerHTML =
-        `
-        <p>商品を登録しました</p>
-        <p>
-            商品コード：${code}<br>
-            商品名：${name}<br>
-            カテゴリ：${category}<br>
-            単価：${price}円<br>
-            在庫：${stock}
-        </p>
-        `;
-    showProductDetail();
-}
-
